@@ -1,0 +1,2685 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>जय भवानी लाँड्री - व्यवस्थापन</title>
+
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="apple-touch-icon" href="favicon.png" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        /* ===== ROOT ===== */
+        :root {
+            --primary: #6C63FF;
+            --primary-light: #8B83FF;
+            --primary-dark: #4A42B3;
+            --primary-gradient: linear-gradient(145deg, #6C63FF, #8B83FF);
+            --secondary: #FF6B6B;
+            --accent: #00D2D3;
+            --accent-light: #7ef0f0;
+            --success: #2ECC71;
+            --warning: #F39C12;
+            --danger: #E74C3C;
+            --bg: #F4F6FC;
+            --card-bg: #FFFFFF;
+            --text: #1A1A2E;
+            --text-muted: #6B7280;
+            --border: #E5E7EB;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+            --shadow-hover: 0 16px 48px rgba(108, 99, 255, 0.12);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --radius-xs: 8px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 270px;
+            --header-height: 70px;
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            line-height: 1.6;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 10px;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(160deg, #1A1A2E 0%, #2D1B4E 100%);
+            color: #fff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 28px 18px 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            box-shadow: 4px 0 40px rgba(0, 0, 0, 0.3);
+            transform: translateX(-100%);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .sidebar.open {
+            transform: translateX(0);
+        }
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 999;
+            backdrop-filter: blur(6px);
+            transition: opacity 0.3s ease;
+        }
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 22px;
+        }
+        .sidebar-brand .brand-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 4px 16px rgba(108, 99, 255, 0.35);
+        }
+        .sidebar-brand h2 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+            line-height: 1.2;
+        }
+        .sidebar-brand h2 span {
+            color: var(--accent);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+        .sidebar-nav .nav-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            opacity: 0.35;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            padding: 0 14px;
+            font-weight: 600;
+        }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 11px 16px;
+            border-radius: var(--radius-sm);
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+        .sidebar-nav a:hover,
+        .sidebar-nav a:focus-visible {
+            background: rgba(255, 255, 255, 0.07);
+            color: #fff;
+        }
+        .sidebar-nav a.active {
+            background: rgba(108, 99, 255, 0.3);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+        .sidebar-nav a.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 20%;
+            height: 60%;
+            width: 4px;
+            background: var(--accent);
+            border-radius: 0 4px 4px 0;
+        }
+        .sidebar-nav a i {
+            width: 22px;
+            font-size: 17px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .sidebar-nav a .badge {
+            margin-left: auto;
+            background: var(--secondary);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 30px;
+            min-width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 14px;
+            margin-top: 6px;
+        }
+        .sidebar-footer a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            color: rgba(255, 255, 255, 0.35);
+            text-decoration: none;
+            font-size: 14px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .sidebar-footer a:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        /* ===== MAIN ===== */
+        .main-content {
+            margin-left: 0;
+            flex: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            height: var(--header-height);
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(229, 231, 235, 0.6);
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            gap: 10px;
+            min-height: var(--header-height);
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+        .header-left .menu-toggle {
+            display: flex;
+            background: var(--bg);
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            font-size: 20px;
+            color: var(--text);
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: var(--transition);
+            border: 1px solid var(--border);
+        }
+        .header-left .menu-toggle:hover {
+            background: var(--border);
+        }
+        .header-left h3 {
+            font-weight: 600;
+            font-size: 17px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            letter-spacing: -0.3px;
+        }
+        .header-left h3 span {
+            color: var(--primary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .header-right .search-box {
+            display: none;
+            align-items: center;
+            background: var(--bg);
+            border-radius: 40px;
+            padding: 4px 18px 4px 16px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            gap: 8px;
+        }
+        .header-right .search-box:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.08);
+            background: #fff;
+        }
+        .header-right .search-box input {
+            border: none;
+            background: transparent;
+            padding: 7px 4px;
+            font-size: 13px;
+            outline: none;
+            width: 130px;
+            font-family: var(--font);
+            color: var(--text);
+        }
+        .header-right .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+        .header-right .search-box i {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        .header-right .notif-btn {
+            background: var(--bg);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 17px;
+            color: var(--text);
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header-right .notif-btn:hover {
+            background: var(--border);
+        }
+        .header-right .notif-btn .dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+        .header-right .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 3px 16px 3px 3px;
+            border-radius: 40px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+        .header-right .profile:hover {
+            border-color: var(--primary-light);
+            box-shadow: 0 4px 16px rgba(108, 99, 255, 0.08);
+        }
+        .header-right .profile img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .header-right .profile span {
+            font-weight: 500;
+            font-size: 13px;
+            display: none;
+            color: var(--text);
+        }
+        .header-right .profile i {
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        /* ===== PAGE CONTENT ===== */
+        .page-content {
+            padding: 20px 16px 40px;
+            flex: 1;
+            max-width: 100%;
+        }
+        .section {
+            display: none;
+            animation: fadeUp 0.4s ease;
+        }
+        .section.active {
+            display: block;
+        }
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== STATS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-sm);
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(108, 99, 255, 0.02), transparent);
+            pointer-events: none;
+        }
+        .stat-card:active {
+            transform: scale(0.97);
+        }
+        .stat-card:hover {
+            border-color: var(--primary-light);
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+        .stat-card .icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+        .stat-card:hover .icon {
+            transform: scale(1.05);
+        }
+        .stat-card .icon.purple {
+            background: #EEF0FF;
+            color: var(--primary);
+        }
+        .stat-card .icon.green {
+            background: #E6F9F0;
+            color: var(--success);
+        }
+        .stat-card .icon.orange {
+            background: #FEF6E6;
+            color: var(--warning);
+        }
+        .stat-card .icon.red {
+            background: #FDECEA;
+            color: var(--danger);
+        }
+        .stat-card .info h4 {
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.4px;
+        }
+        .stat-card .info p {
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 1px;
+        }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-bottom: 22px;
+            transition: var(--transition);
+        }
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: rgba(244, 246, 252, 0.4);
+        }
+        .card-header h4 {
+            font-weight: 600;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-header h4 i {
+            color: var(--primary);
+        }
+        .card-body {
+            padding: 18px 20px 22px;
+            overflow: hidden;
+        }
+
+        .flex-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .mb-8 {
+            margin-bottom: 8px;
+        }
+        .mt-8 {
+            margin-top: 8px;
+        }
+
+        /* ===== TABLE ===== */
+        .table-responsive {
+            overflow-x: auto;
+            margin: 0 -4px;
+            padding: 0 4px;
+            -webkit-overflow-scrolling: touch;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 700px;
+        }
+        table thead {
+            background: var(--bg);
+        }
+        table th {
+            text-align: left;
+            padding: 11px 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            word-break: break-word;
+        }
+        table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        table tbody tr:hover {
+            background: #F8F9FE;
+        }
+        .text-center {
+            text-align: center;
+        }
+
+        /* ===== STATUS BADGE ===== */
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .status .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .status.pending {
+            background: #FEF3C7;
+            color: #B45309;
+        }
+        .status.pending .dot {
+            background: #B45309;
+        }
+        .status.progress {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+        .status.progress .dot {
+            background: #1E40AF;
+        }
+        .status.ready {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+        .status.ready .dot {
+            background: #065F46;
+        }
+        .status.delivered {
+            background: #E0E7FF;
+            color: #3730A3;
+        }
+        .status.delivered .dot {
+            background: #3730A3;
+        }
+        .status.cancelled {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+        .status.cancelled .dot {
+            background: #991B1B;
+        }
+
+        /* Credit badge */
+        .credit-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .credit-badge.yes {
+            background: #FDE2E2;
+            color: #991B1B;
+        }
+        .credit-badge.no {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 22px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            font-family: var(--font);
+            white-space: nowrap;
+            min-height: 42px;
+            letter-spacing: 0.2px;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(108, 99, 255, 0.3);
+        }
+        .btn-primary:hover {
+            box-shadow: 0 8px 28px rgba(108, 99, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+        .btn-success:hover {
+            background: #27AE60;
+            transform: translateY(-2px);
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background: #C0392B;
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text);
+        }
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(108, 99, 255, 0.04);
+        }
+        .btn-sm {
+            padding: 5px 16px;
+            font-size: 11px;
+            min-height: 34px;
+            border-radius: 30px;
+        }
+        .btn-link {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-weight: 500;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 4px 8px;
+            transition: var(--transition);
+            font-family: var(--font);
+        }
+        .btn-link:hover {
+            color: var(--primary-dark);
+        }
+        .btn-warning {
+            background: var(--warning);
+            color: #fff;
+        }
+        .btn-warning:hover {
+            background: #e08e0b;
+            transform: translateY(-2px);
+        }
+
+        /* ===== FORMS ===== */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            font-size: 13px;
+            margin-bottom: 5px;
+            color: var(--text);
+        }
+        .form-group label .required {
+            color: var(--danger);
+            margin-left: 2px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-family: var(--font);
+            background: var(--card-bg);
+            transition: var(--transition);
+            color: var(--text);
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.08);
+        }
+        .form-group input.error,
+        .form-group select.error {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 4px rgba(231, 76, 60, 0.08);
+        }
+        .form-group .error-msg {
+            color: var(--danger);
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 4px;
+            display: none;
+        }
+        .form-group .error-msg.show {
+            display: block;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* checkbox style */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .checkbox-group label {
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* ===== SELECT WRAPPER ===== */
+        .select-wrapper {
+            position: relative;
+        }
+        .select-wrapper::after {
+            content: '\f078';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 12px;
+            pointer-events: none;
+        }
+        .select-wrapper select {
+            padding-right: 38px;
+            cursor: pointer;
+        }
+
+        /* ===== CUSTOMER GRID ===== */
+        .customer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 4px;
+        }
+        .customer-card {
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+        }
+        .customer-card:hover {
+            border-color: var(--primary-light);
+            background: var(--card-bg);
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+        .customer-card .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 17px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(108, 99, 255, 0.2);
+        }
+        .customer-card .info {
+            flex: 1;
+            min-width: 0;
+        }
+        .customer-card .info h5 {
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .customer-card .info .phone-link {
+            font-size: 12px;
+            color: var(--primary);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 500;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .customer-card .info .phone-link:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+        .customer-card .info .phone-link i {
+            font-size: 13px;
+        }
+        .customer-card .delete-customer {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 16px;
+            transition: var(--transition);
+            padding: 6px 8px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        .customer-card .delete-customer:hover {
+            color: var(--danger);
+            background: rgba(231, 76, 60, 0.08);
+        }
+        .customer-card .delete-customer:active {
+            transform: scale(0.9);
+        }
+
+        /* ===== SERVICE ITEMS ===== */
+        .service-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border);
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .service-item:last-child {
+            border-bottom: none;
+        }
+        .service-item .service-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .service-item .service-info h5 {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .service-item .service-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .service-item .price {
+            font-weight: 700;
+            font-size: 17px;
+            color: var(--primary);
+            margin-right: 6px;
+        }
+        .service-item .actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .service-item .actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: var(--transition);
+            color: var(--text-muted);
+        }
+        .service-item .actions .edit-price:hover {
+            color: var(--primary);
+            background: rgba(108, 99, 255, 0.08);
+        }
+        .service-item .actions .delete-service:hover {
+            color: var(--danger);
+            background: rgba(231, 76, 60, 0.08);
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            text-align: center;
+            padding: 40px 16px;
+            color: var(--text-muted);
+        }
+        .empty-state i {
+            font-size: 48px;
+            color: var(--border);
+            margin-bottom: 12px;
+            display: block;
+        }
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.25s ease;
+            padding: 16px;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.94);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .modal {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            max-width: 560px;
+            width: 100%;
+            padding: 28px 24px 24px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.25);
+            max-height: 94vh;
+            overflow-y: auto;
+        }
+        .modal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        .modal .modal-header h3 {
+            font-weight: 700;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal .modal-header h3 i {
+            color: var(--primary);
+        }
+        .modal .modal-header .close-btn {
+            background: none;
+            border: none;
+            font-size: 30px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: var(--transition);
+            padding: 0 6px;
+            line-height: 1;
+            border-radius: 8px;
+        }
+        .modal .modal-header .close-btn:hover {
+            color: var(--danger);
+            background: rgba(231, 76, 60, 0.06);
+            transform: rotate(90deg);
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text);
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+            font-weight: 500;
+            font-size: 13px;
+            z-index: 3000;
+            opacity: 0;
+            transition: all 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: 92%;
+            width: auto;
+            text-align: center;
+            justify-content: center;
+            border-radius: 16px;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        .toast.success {
+            background: var(--success);
+        }
+        .toast.error {
+            background: var(--danger);
+        }
+        .toast.info {
+            background: var(--primary);
+        }
+        .toast i {
+            font-size: 18px;
+        }
+
+        /* ===== BHATTI CARD ===== */
+        .bhatti-date-card {
+            border-left: 4px solid var(--primary);
+            transition: var(--transition);
+        }
+        .bhatti-date-card:hover {
+            border-left-color: var(--accent);
+        }
+        .bhatti-total-row {
+            background: var(--bg);
+            font-weight: 700;
+            color: var(--text);
+            border-top: 2px solid var(--border);
+        }
+        .bhatti-total-row td {
+            padding: 12px 14px;
+        }
+
+        /* ===== CREDIT SECTION ===== */
+        .credit-summary-card {
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            padding: 16px 20px;
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .credit-summary-card .total-due {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--danger);
+        }
+        .credit-summary-card .total-due span {
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        .credit-customer-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .credit-customer-item:last-child {
+            border-bottom: none;
+        }
+        .credit-customer-item .customer-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .credit-customer-item .customer-info .name {
+            font-weight: 600;
+        }
+        .credit-customer-item .customer-info .due-amount {
+            font-weight: 700;
+            color: var(--danger);
+            margin-left: 8px;
+        }
+        .credit-customer-item .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (min-width: 769px) {
+            .sidebar {
+                transform: translateX(0) !important;
+            }
+            .sidebar-overlay {
+                display: none !important;
+            }
+            .header-left .menu-toggle {
+                display: none;
+            }
+            .main-content {
+                margin-left: var(--sidebar-width);
+            }
+            .header-right .search-box {
+                display: flex;
+            }
+            .header-right .profile span {
+                display: inline;
+            }
+            .page-content {
+                padding: 28px 36px 44px;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+            .customer-grid {
+                grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            }
+            .stat-card .info h4 {
+                font-size: 28px;
+            }
+        }
+        @media (min-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .customer-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            }
+            .page-content {
+                padding: 36px 48px 52px;
+            }
+            .header {
+                padding: 0 48px;
+            }
+        }
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .stat-card {
+                padding: 14px 14px;
+                gap: 12px;
+            }
+            .stat-card .icon {
+                width: 42px;
+                height: 42px;
+                font-size: 18px;
+                border-radius: 12px;
+            }
+            .stat-card .info h4 {
+                font-size: 20px;
+            }
+            .stat-card .info p {
+                font-size: 11px;
+            }
+            .customer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .customer-card {
+                padding: 12px 12px;
+                gap: 10px;
+            }
+            .customer-card .avatar {
+                width: 38px;
+                height: 38px;
+                font-size: 14px;
+            }
+            .customer-card .info h5 {
+                font-size: 13px;
+            }
+            .customer-card .info .phone-link {
+                font-size: 11px;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .card-header {
+                padding: 12px 14px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .card-header h4 {
+                font-size: 15px;
+            }
+            .card-body {
+                padding: 12px 14px 16px;
+            }
+            .header-left h3 {
+                font-size: 14px;
+            }
+            .header-right .profile {
+                padding: 2px 10px 2px 2px;
+            }
+            .header-right .profile img {
+                width: 32px;
+                height: 32px;
+            }
+            .header-right .notif-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 15px;
+            }
+            .header-right .notif-btn .dot {
+                top: 6px;
+                right: 6px;
+                width: 6px;
+                height: 6px;
+            }
+            .btn {
+                font-size: 12px;
+                padding: 6px 16px;
+                min-height: 36px;
+            }
+            .modal {
+                padding: 20px 16px;
+            }
+            .modal .modal-header h3 {
+                font-size: 18px;
+            }
+            .service-item .price {
+                font-size: 15px;
+            }
+            .service-item .actions button {
+                font-size: 14px;
+                padding: 4px 6px;
+            }
+            table {
+                font-size: 12px;
+                min-width: 480px;
+            }
+            table th,
+            table td {
+                padding: 8px 10px;
+            }
+            .status {
+                font-size: 10px;
+                padding: 2px 10px;
+            }
+            .toast {
+                font-size: 12px;
+                padding: 12px 18px;
+                max-width: 94%;
+                bottom: 16px;
+            }
+            .page-content {
+                padding: 12px 10px 32px;
+            }
+            .credit-summary-card .total-due {
+                font-size: 20px;
+            }
+        }
+        @media (max-width: 380px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .stat-card {
+                padding: 10px 10px;
+                gap: 10px;
+            }
+            .stat-card .icon {
+                width: 34px;
+                height: 34px;
+                font-size: 15px;
+                border-radius: 10px;
+            }
+            .stat-card .info h4 {
+                font-size: 17px;
+            }
+            .stat-card .info p {
+                font-size: 10px;
+            }
+            .customer-grid {
+                grid-template-columns: 1fr;
+            }
+            .header-left h3 {
+                font-size: 13px;
+            }
+            .header-right .profile span {
+                display: none;
+            }
+            .page-content {
+                padding: 10px 8px 28px;
+            }
+        }
+
+        input,
+        select,
+        textarea,
+        button {
+            -webkit-appearance: none;
+            appearance: none;
+            border-radius: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .table-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 0 -12px;
+            padding: 0 12px;
+        }
+        @media (max-width: 480px) {
+            .table-scroll {
+                margin: 0 -14px;
+                padding: 0 14px;
+            }
+        }
+
+        /* ===== BHATTI DATE SELECT HINT ===== */
+        .bhatti-date-hint {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+        .bhatti-date-hint .hint-icon {
+            font-size: 14px;
+        }
+        .bhatti-date-hint .hint-text {
+            flex: 1;
+        }
+        .bhatti-date-hint .hint-action {
+            color: var(--primary);
+            font-weight: 500;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: var(--font);
+            font-size: 12px;
+            text-decoration: underline;
+            padding: 0;
+            transition: var(--transition);
+        }
+        .bhatti-date-hint .hint-action:hover {
+            color: var(--primary-dark);
+        }
+        .bhatti-date-hint.warning .hint-text {
+            color: var(--warning);
+        }
+        .bhatti-date-hint.success .hint-text {
+            color: var(--success);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== SIDEBAR ===== -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-tshirt"></i></div>
+            <h2>जय भवानी<br /><span>लाँड्री</span></h2>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">मुख्य</div>
+            <a class="active" data-section="dashboard" onclick="switchSection('dashboard')"><i class="fas fa-th-large"></i> डॅशबोर्ड</a>
+            <a data-section="orders" onclick="switchSection('orders')"><i class="fas fa-receipt"></i> ऑर्डर <span class="badge" id="orderCountBadge">0</span></a>
+            <a data-section="customers" onclick="switchSection('customers')"><i class="fas fa-users"></i> ग्राहक</a>
+            <a data-section="bhatti" onclick="switchSection('bhatti')"><i class="fas fa-fire"></i> भट्टी</a>
+            <!-- नवीन उधार विभाग -->
+            <a data-section="credit" onclick="switchSection('credit')"><i class="fas fa-hand-holding-usd"></i> उधार <span class="badge" id="creditBadge">0</span></a>
+
+            <div class="nav-label">व्यवस्थापन</div>
+            <a data-section="services" onclick="switchSection('services')"><i class="fas fa-tags"></i> सेवा आणि दर</a>
+            <a data-section="inventory" onclick="switchSection('inventory')"><i class="fas fa-boxes"></i> स्टॉक</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a onclick="logout()"><i class="fas fa-sign-out-alt"></i> बाहेर पडा</a>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN ===== -->
+    <div class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <h3>📋 <span id="pageTitle">डॅशबोर्ड</span></h3>
+            </div>
+            <div class="header-right">
+                <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="शोधा..." id="globalSearch" oninput="handleSearch(this.value)" /></div>
+                <button class="notif-btn"><i class="fas fa-bell"></i><span class="dot"></span></button>
+                <div class="profile" onclick="switchSection('dashboard')">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='20' fill='%236C63FF'/%3E%3Ctext x='20' y='26' text-anchor='middle' font-size='18' fill='white' font-weight='600' font-family='Inter'%3Eज%3C/text%3E%3C/svg%3E" alt="Profile" />
+                    <span>मालक</span><i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+
+        <div class="page-content">
+            <!-- ===== DASHBOARD ===== -->
+            <section id="section-dashboard" class="section active">
+                <div class="stats-grid">
+                    <div class="stat-card" onclick="filterByStat('all')" data-stat="all"><div class="icon purple"><i class="fas fa-receipt"></i></div><div class="info"><h4 id="totalOrders">0</h4><p>📦 एकूण ऑर्डर</p></div></div>
+                    <div class="stat-card" onclick="filterByStat('progress')" data-stat="progress"><div class="icon orange"><i class="fas fa-spinner"></i></div><div class="info"><h4 id="pendingOrders">0</h4><p>⚡ प्रगतीपथावर</p></div></div>
+                    <div class="stat-card" onclick="filterByStat('ready')" data-stat="ready"><div class="icon green"><i class="fas fa-check-circle"></i></div><div class="info"><h4 id="readyOrders">0</h4><p>✅ तयार</p></div></div>
+                    <div class="stat-card" onclick="filterByStat('customers')" data-stat="customers"><div class="icon red"><i class="fas fa-user-friends"></i></div><div class="info"><h4 id="totalCustomers">0</h4><p>👥 एकूण ग्राहक</p></div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h4><i class="fas fa-clock"></i> अलीकडील ऑर्डर</h4><button class="btn btn-outline btn-sm" onclick="switchSection('orders')">सर्व पहा →</button></div>
+                    <div class="card-body"><div class="table-responsive"><table><thead><tr><th>#</th><th>ग्राहक</th><th>सेवा</th><th>रक्कम</th><th>स्थिती</th><th>तारीख</th></tr></thead><tbody id="recentOrdersBody"></tbody></table></div></div>
+                </div>
+            </section>
+
+            <!-- ===== ORDERS ===== -->
+            <section id="section-orders" class="section">
+                <div class="flex-between mb-8"><h4 style="font-weight:600; font-size:18px;"><i class="fas fa-receipt" style="color:var(--primary);"></i> ऑर्डर व्यवस्थापन</h4><button class="btn btn-primary" onclick="openModal()"><i class="fas fa-plus"></i> नवीन</button></div>
+                <div class="card">
+                    <div class="card-header"><h4><i class="fas fa-list"></i> सर्व ऑर्डर</h4><div style="display:flex; gap:8px; flex-wrap:wrap;"><div class="select-wrapper"><select id="filterStatus" onchange="renderOrders()" style="padding:6px 36px 6px 14px; border-radius:30px; border:1px solid var(--border); font-family:var(--font); font-size:12px; background:var(--card-bg); min-height:36px; cursor:pointer;"><option value="all">सर्व</option><option value="pending">प्रलंबित</option><option value="progress">प्रगतीपथावर</option><option value="ready">तयार</option><option value="delivered">वितरित</option><option value="cancelled">रद्द</option></select></div></div></div>
+                    <div class="card-body"><div class="table-responsive"><table><thead><tr><th>#</th><th>ग्राहक</th><th>सेवा</th><th>रक्कम (₹)</th><th>स्थिती</th><th>उधार</th><th>भट्टी तारीख</th><th>कृती</th></tr></thead><tbody id="ordersTableBody"></tbody></table></div></div>
+                </div>
+            </section>
+
+            <!-- ===== CUSTOMERS ===== -->
+            <section id="section-customers" class="section">
+                <div class="flex-between mb-8"><h4 style="font-weight:600; font-size:18px;"><i class="fas fa-users" style="color:var(--primary);"></i> ग्राहक</h4><button class="btn btn-primary" onclick="addSampleCustomer()"><i class="fas fa-user-plus"></i> नमुना</button></div>
+                <div class="card"><div class="card-header"><h4><i class="fas fa-address-book"></i> ग्राहक यादी</h4><span id="customerCount" style="color:var(--text-muted); font-size:13px;">0 ग्राहक</span></div><div class="card-body"><div class="customer-grid" id="customerGrid"></div></div></div>
+            </section>
+
+            <!-- ===== BHATTI ===== -->
+            <section id="section-bhatti" class="section">
+                <div class="flex-between mb-8">
+                    <h4 style="font-weight:600; font-size:18px;"><i class="fas fa-fire" style="color:var(--primary);"></i> भट्टी व्यवस्थापन</h4>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <input type="date" id="bhattiDateInput" style="padding:7px 14px; border-radius:30px; border:1px solid var(--border); font-family:var(--font); font-size:13px; background:var(--card-bg); min-height:38px; cursor:pointer;" />
+                        <button class="btn btn-primary btn-sm" onclick="addBhattiDate()"><i class="fas fa-plus"></i> तारीख जोडा</button>
+                    </div>
+                </div>
+                <div id="bhattiContainer"></div>
+            </section>
+
+            <!-- ===== CREDIT (उधार) ===== -->
+            <section id="section-credit" class="section">
+                <div class="flex-between mb-8">
+                    <h4 style="font-weight:600; font-size:18px;"><i class="fas fa-hand-holding-usd" style="color:var(--primary);"></i> उधार व्यवस्थापन</h4>
+                </div>
+
+                <!-- Total Due Summary -->
+                <div class="credit-summary-card">
+                    <div>
+                        <span style="font-weight:500;">एकूण उधार (बाकी) :</span>
+                        <span class="total-due" id="totalDueAmount">₹0</span>
+                    </div>
+                    <div style="font-size:13px; color:var(--text-muted);">
+                        <i class="fas fa-info-circle"></i> खाली प्रत्येक ग्राहकाची थकीत रक्कम दर्शविली आहे.
+                    </div>
+                </div>
+
+                <!-- Customer-wise due list -->
+                <div class="card">
+                    <div class="card-header"><h4><i class="fas fa-users"></i> ग्राहकनिहाय उधार</h4></div>
+                    <div class="card-body" id="creditCustomerList">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- All credit orders list (optional) -->
+                <div class="card">
+                    <div class="card-header"><h4><i class="fas fa-list"></i> उधार ऑर्डर</h4></div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table>
+                                <thead><tr><th>#</th><th>ग्राहक</th><th>सेवा</th><th>रक्कम (₹)</th><th>तारीख</th><th>कृती</th></tr></thead>
+                                <tbody id="creditOrdersBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== SERVICES ===== -->
+            <section id="section-services" class="section">
+                <div class="flex-between mb-8"><h4 style="font-weight:600; font-size:18px;"><i class="fas fa-tags" style="color:var(--primary);"></i> सेवा आणि दर</h4><button class="btn btn-primary" onclick="addService()"><i class="fas fa-plus"></i> नवीन</button></div>
+                <div class="card"><div class="card-header"><h4><i class="fas fa-list-ul"></i> सेवा यादी</h4></div><div class="card-body" id="serviceList"></div></div>
+            </section>
+
+            <!-- ===== INVENTORY ===== -->
+            <section id="section-inventory" class="section">
+                <div class="flex-between mb-8"><h4 style="font-weight:600; font-size:18px;"><i class="fas fa-boxes" style="color:var(--primary);"></i> स्टॉक व्यवस्थापन</h4><button class="btn btn-primary" onclick="addStockItem()"><i class="fas fa-plus"></i> वस्तू</button></div>
+                <div class="card"><div class="card-header"><h4><i class="fas fa-cubes"></i> स्टॉक यादी</h4></div><div class="card-body"><div class="table-responsive"><table><thead><tr><th>वस्तू</th><th>प्रमाण</th><th>एकक</th><th>स्थिती</th></tr></thead><tbody id="stockTableBody"></tbody></table></div></div></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ===== MODAL (Add Order) ===== -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal">
+            <div class="modal-header"><h3><i class="fas fa-plus-circle"></i> नवीन ऑर्डर</h3><button class="close-btn" onclick="closeModal()">&times;</button></div>
+            <form id="orderForm" onsubmit="submitOrder(event)" novalidate>
+                <!-- ग्राहक -->
+                <div class="form-group">
+                    <label>ग्राहकाचे नाव <span class="required">*</span></label>
+                    <input type="text" id="ordCustomer" placeholder="उदा. राहुल शर्मा" required />
+                    <div class="error-msg" id="ordCustomerError">कृपया ग्राहकाचे नाव टाका.</div>
+                </div>
+                <div class="form-group">
+                    <label>फोन नंबर</label>
+                    <input type="tel" id="ordPhone" placeholder="उदा. 9876543210" pattern="[0-9]{10}" maxlength="10" />
+                    <div class="error-msg" id="ordPhoneError">कृपया 10 अंकी वैध फोन नंबर टाका.</div>
+                </div>
+                <!-- कपड्यांचे प्रमाण -->
+                <div class="form-row">
+                    <div class="form-group"><label>पांढरे कपडे</label><input type="number" id="ordWhite" value="0" min="0" step="1" /></div>
+                    <div class="form-group"><label>रंगीत कपडे</label><input type="number" id="ordColor" value="0" min="0" step="1" /></div>
+                </div>
+                <!-- सेवा आणि रक्कम -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>सेवा <span class="required">*</span></label>
+                        <div class="select-wrapper"><select id="ordService" required><option value="">-- निवडा --</option></select></div>
+                        <div class="error-msg" id="ordServiceError">कृपया सेवा निवडा.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>रक्कम (₹) <span class="required">*</span></label>
+                        <input type="number" id="ordAmount" placeholder="उदा. 150" required min="1" step="1" />
+                        <div class="error-msg" id="ordAmountError">कृपया वैध रक्कम टाका (≥ 1).</div>
+                    </div>
+                </div>
+                <!-- स्थिती -->
+                <div class="form-group">
+                    <label>स्थिती</label>
+                    <div class="select-wrapper"><select id="ordStatus"><option value="pending">प्रलंबित</option><option value="progress">प्रगतीपथावर</option><option value="ready">तयार</option><option value="delivered">वितरित</option><option value="cancelled">रद्द</option></select></div>
+                </div>
+                <!-- उधार चेकबॉक्स -->
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="ordIsCredit" />
+                        <label for="ordIsCredit">उधार (अद्याप पैसे मिळाले नाहीत)</label>
+                    </div>
+                </div>
+                <!-- भट्टी तारीख ड्रॉपडाउन -->
+                <div class="form-group">
+                    <label>भट्टी तारीख <span class="required">*</span></label>
+                    <div class="select-wrapper">
+                        <select id="ordBhattiDate" required>
+                            <option value="">-- तारीख निवडा --</option>
+                        </select>
+                    </div>
+                    <div class="error-msg" id="ordBhattiDateError">कृपया भट्टी तारीख निवडा.</div>
+                    <div class="bhatti-date-hint" id="bhattiDateHint">
+                        <span class="hint-icon"><i class="fas fa-info-circle"></i></span>
+                        <span class="hint-text" id="bhattiHintText">कृपया प्रथम भट्टी विभागात तारीख जोडा.</span>
+                        <button type="button" class="hint-action" onclick="closeModal(); switchSection('bhatti');">भट्टीवर जा →</button>
+                    </div>
+                </div>
+                <!-- तपशील -->
+                <div class="form-group"><label>तपशील (पर्यायी)</label><textarea id="ordNote" placeholder="कोणत्याही विशेष सूचना ..."></textarea></div>
+
+                <div style="display:flex; gap:12px; margin-top:12px; flex-wrap:wrap;">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> जतन करा</button>
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">रद्द करा</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toastMsg">यशस्वी!</span></div>
+
+    <script>
+        // ============================================================
+        //  DATA STORE
+        // ============================================================
+        let orders = [];
+        let customers = [];
+        let services = [
+            { id: 1, name: 'शर्ट इस्त्री', price: 40 },
+            { id: 2, name: 'पँट इस्त्री', price: 50 },
+            { id: 3, name: 'ड्राय क्लीन (सूट)', price: 200 },
+            { id: 4, name: 'लेदर जॅकेट', price: 350 },
+            { id: 5, name: 'बेडशीट धुणे', price: 120 },
+        ];
+        let stockItems = [
+            { id: 1, name: 'वॉशिंग पावडर', qty: 12, unit: 'किलो' },
+            { id: 2, name: 'फॅब्रिक सॉफ्टनर', qty: 8, unit: 'लिटर' },
+            { id: 3, name: 'ब्लीच', qty: 5, unit: 'लिटर' },
+            { id: 4, name: 'स्टेन रिमूवर', qty: 3, unit: 'बाटली' },
+        ];
+
+        let bhattiRecords = [];
+        let bhattiIdCounter = 1;
+
+        let orderIdCounter = 100;
+        let serviceIdCounter = 6;
+        let stockIdCounter = 5;
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+        function initSampleData() {
+            const sampleCustomers = [
+                { name: 'राहुल शर्मा', phone: '9876543210' },
+                { name: 'प्रिया पाटील', phone: '8765432109' },
+                { name: 'अमित कुमार', phone: '7654321098' },
+            ];
+            sampleCustomers.forEach(c => addCustomer(c.name, c.phone, true));
+
+            const today = new Date().toISOString().split('T')[0];
+            const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+            // Add Bhatti dates
+            bhattiRecords.push({
+                id: bhattiIdCounter++,
+                date: yesterday,
+                entries: [
+                    { customerName: 'राहुल शर्मा', white: 2, color: 1 },
+                    { customerName: 'प्रिया पाटील', white: 0, color: 2 }
+                ]
+            });
+            bhattiRecords.push({
+                id: bhattiIdCounter++,
+                date: today,
+                entries: [
+                    { customerName: 'अमित कुमार', white: 1, color: 0 }
+                ]
+            });
+
+            // Sample orders with some credit
+            const sampleOrders = [
+                { customer: 'राहुल शर्मा', service: 'शर्ट इस्त्री', amount: 120, status: 'ready', date: new Date(),
+                    white: 3, color: 1, bhattiDate: today, isCredit: false },
+                { customer: 'प्रिया पाटील', service: 'ड्राय क्लीन (सूट)', amount: 200, status: 'ready', date: new Date(),
+                    white: 0, color: 2, bhattiDate: today, isCredit: true },
+                { customer: 'अमित कुमार', service: 'पँट इस्त्री', amount: 150, status: 'pending', date: new Date(),
+                    white: 1, color: 0, bhattiDate: yesterday, isCredit: true },
+                { customer: 'राहुल शर्मा', service: 'लेदर जॅकेट', amount: 350, status: 'delivered', date: new Date(),
+                    white: 0, color: 0, bhattiDate: today, isCredit: true },
+            ];
+            sampleOrders.forEach(o => {
+                const order = {
+                    id: orderIdCounter++,
+                    customer: o.customer,
+                    service: o.service,
+                    amount: o.amount,
+                    status: o.status,
+                    date: o.date,
+                    note: '',
+                    whiteQty: o.white || 0,
+                    colorQty: o.color || 0,
+                    bhattiDate: o.bhattiDate || today,
+                    isCredit: o.isCredit || false,
+                    paidDate: null // when paid
+                };
+                orders.push(order);
+                if (order.status === 'ready' || order.status === 'delivered') {
+                    addToBhatti(order.bhattiDate, order.customer, order.whiteQty, order.colorQty, true);
+                }
+            });
+
+            renderAll();
+        }
+
+        // ============================================================
+        //  BHATTI HELPERS
+        // ============================================================
+        function addToBhatti(date, customerName, whiteQty, colorQty, silent = false) {
+            if (!date || !customerName) return;
+            if (whiteQty === 0 && colorQty === 0) return;
+
+            let record = bhattiRecords.find(r => r.date === date);
+            if (!record) {
+                record = { id: bhattiIdCounter++, date: date, entries: [] };
+                bhattiRecords.push(record);
+            }
+
+            let entry = record.entries.find(e => e.customerName === customerName);
+            if (entry) {
+                entry.white += whiteQty || 0;
+                entry.color += colorQty || 0;
+            } else {
+                record.entries.push({
+                    customerName: customerName,
+                    white: whiteQty || 0,
+                    color: colorQty || 0
+                });
+            }
+
+            if (!silent) {
+                showToast(`✅ ${customerName} चे कपडे ${formatDate(new Date(date))} रोजी भट्टीत जोडले!`, 'success');
+            }
+            saveData();
+            renderAll();
+        }
+
+        // ============================================================
+        //  CRUD: Customers
+        // ============================================================
+        function addCustomer(name, phone, silent = false) {
+            if (!name || name.trim() === '') {
+                if (!silent) showToast('कृपया ग्राहकाचे नाव टाका.', 'error');
+                return;
+            }
+            name = name.trim();
+            phone = phone.trim();
+            const exists = customers.some(c => c.name.toLowerCase() === name.toLowerCase() && c.phone === phone);
+            if (exists) {
+                if (!silent) showToast('हा ग्राहक आधीच अस्तित्वात आहे.', 'error');
+                return;
+            }
+            customers.push({ id: customers.length + 1, name, phone });
+            saveData();
+            renderAll();
+            if (!silent) showToast('✅ ग्राहक जोडला गेला!', 'success');
+        }
+
+        function deleteCustomer(id) {
+            if (!confirm('हा ग्राहक हटवायचा?')) return;
+            customers = customers.filter(c => c.id !== id);
+            saveData();
+            renderAll();
+            showToast('🗑️ ग्राहक हटवला!', 'error');
+        }
+
+        function addSampleCustomer() {
+            const name = prompt('ग्राहकाचे नाव:');
+            if (!name || name.trim() === '') return;
+            const phone = prompt('फोन नंबर (10 अंकी):') || '';
+            if (phone && !/^[0-9]{10}$/.test(phone)) {
+                showToast('कृपया 10 अंकी वैध फोन नंबर टाका.', 'error');
+                return;
+            }
+            addCustomer(name, phone);
+        }
+
+        // ============================================================
+        //  CRUD: Orders (with Bhatti Date & Credit)
+        // ============================================================
+        function addOrder(customer, service, amount, status, note = '', whiteQty = 0, colorQty = 0, bhattiDate = null,
+            isCredit = false) {
+            if (!bhattiDate) {
+                if (bhattiRecords.length > 0) {
+                    bhattiDate = bhattiRecords[0].date;
+                } else {
+                    bhattiDate = new Date().toISOString().split('T')[0];
+                }
+            }
+            const order = {
+                id: orderIdCounter++,
+                customer: customer.trim(),
+                service: service.trim(),
+                amount: parseFloat(amount),
+                status: status || 'pending',
+                date: new Date(),
+                note: note.trim() || '',
+                whiteQty: parseInt(whiteQty) || 0,
+                colorQty: parseInt(colorQty) || 0,
+                bhattiDate: bhattiDate,
+                isCredit: !!isCredit,
+                paidDate: null
+            };
+            orders.push(order);
+
+            if (customer && !customers.some(c => c.name.toLowerCase() === customer.toLowerCase())) {
+                customers.push({ id: customers.length + 1, name: customer.trim(), phone: '' });
+            }
+
+            if (order.whiteQty > 0 || order.colorQty > 0) {
+                addToBhatti(bhattiDate, order.customer, order.whiteQty, order.colorQty, true);
+            }
+
+            saveData();
+            renderAll();
+            showToast(`✅ ऑर्डर #${order.id} जोडली गेली!`, 'success');
+            return order;
+        }
+
+        function updateOrderStatus(id, newStatus) {
+            const order = orders.find(o => o.id === id);
+            if (!order) return;
+            order.status = newStatus;
+
+            if ((newStatus === 'ready' || newStatus === 'delivered') && (order.whiteQty > 0 || order.colorQty > 0)) {
+                const bhattiDate = order.bhattiDate || new Date().toISOString().split('T')[0];
+                addToBhatti(bhattiDate, order.customer, order.whiteQty, order.colorQty, true);
+                showToast(`🚀 ऑर्डर #${order.id} भट्टीत जोडली गेली!`, 'success');
+            }
+
+            saveData();
+            renderAll();
+        }
+
+        function deleteOrder(id) {
+            if (!confirm('ही ऑर्डर हटवायची?')) return;
+            orders = orders.filter(o => o.id !== id);
+            saveData();
+            renderAll();
+            showToast('🗑️ ऑर्डर हटवली!', 'error');
+        }
+
+        // ===== CREDIT FUNCTIONS =====
+        function payOrder(id) {
+            const order = orders.find(o => o.id === id);
+            if (!order) return;
+            if (!order.isCredit) {
+                showToast('ही ऑर्डर आधीच जमा आहे.', 'info');
+                return;
+            }
+            if (confirm(`#${order.id} - ${order.customer} ची रक्कम ₹${order.amount} जमा करायची?`)) {
+                order.isCredit = false;
+                order.paidDate = new Date();
+                saveData();
+                renderAll();
+                showToast(`✅ ₹${order.amount} जमा झाले!`, 'success');
+            }
+        }
+
+        function payAllCustomerDues(customerName) {
+            const dueOrders = orders.filter(o => o.customer === customerName && o.isCredit);
+            if (dueOrders.length === 0) {
+                showToast('या ग्राहकाची कोणतीही थकीत रक्कम नाही.', 'info');
+                return;
+            }
+            const total = dueOrders.reduce((sum, o) => sum + o.amount, 0);
+            if (confirm(`"${customerName}" ची एकूण ₹${total} थकीत रक्कम जमा करायची? (${dueOrders.length} ऑर्डर)`)) {
+                dueOrders.forEach(o => {
+                    o.isCredit = false;
+                    o.paidDate = new Date();
+                });
+                saveData();
+                renderAll();
+                showToast(`✅ ${customerName} ची सर्व थकीत रक्कम ₹${total} जमा झाली!`, 'success');
+            }
+        }
+
+        // ============================================================
+        //  CRUD: Services & Stock
+        // ============================================================
+        function addService() {
+            const name = prompt('सेवेचे नाव:');
+            if (!name || name.trim() === '') { showToast('कृपया सेवेचे नाव टाका.', 'error'); return; }
+            const price = prompt('किंमत (₹):');
+            if (price === null) return;
+            if (isNaN(parseFloat(price)) || parseFloat(price) < 0) { showToast('कृपया वैध किंमत टाका.', 'error'); return; }
+            services.push({ id: serviceIdCounter++, name: name.trim(), price: parseFloat(price) });
+            saveData();
+            renderAll();
+            showToast('✅ सेवा जोडली!', 'success');
+        }
+
+        function deleteService(id) {
+            if (!confirm('ही सेवा हटवायची?')) return;
+            services = services.filter(s => s.id !== id);
+            saveData();
+            renderAll();
+            showToast('🗑️ सेवा हटवली!', 'error');
+        }
+
+        function editServicePrice(id) {
+            const service = services.find(s => s.id === id);
+            if (!service) return;
+            const newPrice = prompt(`"${service.name}" साठी नवीन किंमत (₹):`, service.price);
+            if (newPrice === null) return;
+            const parsed = parseFloat(newPrice);
+            if (isNaN(parsed) || parsed < 0) { showToast('कृपया वैध किंमत टाका.', 'error'); return; }
+            service.price = parsed;
+            saveData();
+            renderAll();
+            showToast('✅ दर अद्यतनित केला!', 'success');
+        }
+
+        function addStockItem() {
+            const name = prompt('वस्तूचे नाव:');
+            if (!name || name.trim() === '') { showToast('कृपया वस्तूचे नाव टाका.', 'error'); return; }
+            const qty = prompt('प्रमाण:');
+            if (qty === null) return;
+            if (isNaN(parseFloat(qty)) || parseFloat(qty) < 0) { showToast('कृपया वैध प्रमाण टाका.', 'error'); return; }
+            const unit = prompt('एकक (उदा. किलो, लिटर):') || 'तुकडा';
+            stockItems.push({ id: stockIdCounter++, name: name.trim(), qty: parseFloat(qty), unit: unit.trim() });
+            saveData();
+            renderAll();
+            showToast('✅ स्टॉक जोडला!', 'success');
+        }
+
+        // ============================================================
+        //  CRUD: Bhatti
+        // ============================================================
+        function addBhattiDate() {
+            const input = document.getElementById('bhattiDateInput');
+            const date = input.value;
+            if (!date) {
+                showToast('कृपया तारीख निवडा!', 'error');
+                return;
+            }
+            if (bhattiRecords.some(r => r.date === date)) {
+                showToast('ही तारीख आधीच जोडली गेली आहे!', 'error');
+                return;
+            }
+            bhattiRecords.push({ id: bhattiIdCounter++, date, entries: [] });
+            input.value = '';
+            saveData();
+            renderAll();
+            showToast('✅ भट्टी तारीख जोडली!', 'success');
+        }
+
+        function deleteBhattiEntry(recordId, customerName) {
+            if (!confirm(`"${customerName}" ची ही नोंद हटवायची?`)) return;
+            const record = bhattiRecords.find(r => r.id === recordId);
+            if (!record) return;
+            record.entries = record.entries.filter(e => e.customerName !== customerName);
+            if (record.entries.length === 0) {
+                bhattiRecords = bhattiRecords.filter(r => r.id !== recordId);
+            }
+            saveData();
+            renderAll();
+            showToast('🗑️ ग्राहकाची नोंद हटवली!', 'error');
+        }
+
+        // ============================================================
+        //  RENDER ENGINE
+        // ============================================================
+        function renderAll() {
+            try {
+                renderStats();
+                renderOrders();
+                renderRecentOrders();
+                renderCustomers();
+                renderServices();
+                renderStock();
+                renderServiceOptions();
+                updateBadge();
+                renderBhatti();
+                populateBhattiDateOptions();
+                renderCredit(); // <-- new
+            } catch (e) {
+                console.error("Render error:", e);
+            }
+        }
+
+        // ===== CREDIT RENDER =====
+        function renderCredit() {
+            // Update badge
+            const totalDueOrders = orders.filter(o => o.isCredit);
+            const badge = document.getElementById('creditBadge');
+            if (badge) badge.textContent = totalDueOrders.length;
+
+            // Total due amount
+            const totalDue = totalDueOrders.reduce((sum, o) => sum + o.amount, 0);
+            document.getElementById('totalDueAmount').textContent = `₹${totalDue}`;
+
+            // Customer-wise due list
+            const container = document.getElementById('creditCustomerList');
+            if (!container) return;
+
+            // Group by customer
+            const dueMap = {};
+            totalDueOrders.forEach(o => {
+                if (!dueMap[o.customer]) dueMap[o.customer] = [];
+                dueMap[o.customer].push(o);
+            });
+
+            const customerNames = Object.keys(dueMap).sort();
+
+            if (customerNames.length === 0) {
+                container.innerHTML = `<div class="empty-state"><i class="fas fa-check-circle"></i><p>सर्व उधार जमा झाले! कोणतीही थकीत रक्कम नाही.</p></div>`;
+            } else {
+                let html = '';
+                customerNames.forEach(name => {
+                    const ordersList = dueMap[name];
+                    const total = ordersList.reduce((s, o) => s + o.amount, 0);
+                    html += `<div class="credit-customer-item">
+                                <div class="customer-info">
+                                    <span class="name">${escHtml(name)}</span>
+                                    <span class="due-amount">₹${total}</span>
+                                    <span style="font-size:12px; color:var(--text-muted);">(${ordersList.length} ऑर्डर)</span>
+                                </div>
+                                <div class="actions">
+                                    <button class="btn btn-success btn-sm" onclick="payAllCustomerDues('${name}')"><i class="fas fa-check"></i> सर्व जमा</button>
+                                </div>
+                            </div>`;
+                });
+                container.innerHTML = html;
+            }
+
+            // Credit orders table
+            const tbody = document.getElementById('creditOrdersBody');
+            if (!tbody) return;
+            const creditOrders = [...totalDueOrders].sort((a, b) => new Date(b.date) - new Date(a.date));
+            if (creditOrders.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="6" class="text-center" style="padding:24px; color:var(--text-muted);">कोणतीही उधार ऑर्डर नाही.</td></tr>`;
+            } else {
+                tbody.innerHTML = creditOrders.map(o => `
+                            <tr>
+                                <td><strong>#${o.id}</strong></td>
+                                <td>${escHtml(o.customer)}</td>
+                                <td>${escHtml(o.service)}</td>
+                                <td>₹${o.amount}</td>
+                                <td>${formatDate(o.date)}</td>
+                                <td>
+                                    <button class="btn btn-success btn-sm" onclick="payOrder(${o.id})"><i class="fas fa-check"></i> जमा</button>
+                                </td>
+                            </tr>
+                        `).join('');
+            }
+        }
+
+        function populateBhattiDateOptions() {
+            const select = document.getElementById('ordBhattiDate');
+            const hintText = document.getElementById('bhattiHintText');
+            const hintContainer = document.getElementById('bhattiDateHint');
+
+            if (!select) return;
+
+            select.innerHTML = '<option value="">-- तारीख निवडा --</option>';
+
+            const dates = [...new Set(bhattiRecords.map(r => r.date))].sort((a, b) => new Date(a) - new Date(b));
+
+            if (dates.length === 0) {
+                if (hintText) {
+                    hintText.textContent = '⚠️ अद्याप कोणतीही भट्टी तारीख उपलब्ध नाही. कृपया प्रथम तारीख जोडा.';
+                    hintText.style.color = 'var(--warning)';
+                }
+                if (hintContainer) {
+                    hintContainer.className = 'bhatti-date-hint warning';
+                }
+                select.disabled = false;
+                return;
+            }
+
+            dates.forEach(date => {
+                const option = document.createElement('option');
+                option.value = date;
+                option.textContent = formatDate(new Date(date)) + ' (' + date + ')';
+                select.appendChild(option);
+            });
+
+            if (dates.length > 0) {
+                select.value = dates[dates.length - 1];
+            }
+
+            if (hintText) {
+                hintText.textContent = `✅ ${dates.length} तारखा उपलब्ध (सर्वात नवीन निवडली)`;
+                hintText.style.color = 'var(--success)';
+            }
+            if (hintContainer) {
+                hintContainer.className = 'bhatti-date-hint success';
+            }
+        }
+
+        function renderStats() {
+            document.getElementById('totalOrders').textContent = orders.length;
+            const pending = orders.filter(o => o.status === 'pending' || o.status === 'progress').length;
+            document.getElementById('pendingOrders').textContent = pending;
+            const ready = orders.filter(o => o.status === 'ready').length;
+            document.getElementById('readyOrders').textContent = ready;
+            document.getElementById('totalCustomers').textContent = customers.length;
+        }
+
+        function renderOrders() {
+            const tbody = document.getElementById('ordersTableBody');
+            if (!tbody) return;
+            const filter = document.getElementById('filterStatus')?.value || 'all';
+            let filtered = filter === 'all' ? orders : orders.filter(o => o.status === filter);
+            filtered = [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
+            if (!filtered.length) {
+                tbody.innerHTML =
+                    `<tr><td colspan="8" class="text-center" style="padding:32px; color:var(--text-muted);">📭 कोणत्याही ऑर्डर नाहीत</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filtered.map(o => `
+                    <tr>
+                        <td><strong>#${o.id}</strong></td>
+                        <td>${escHtml(o.customer)}</td>
+                        <td>${escHtml(o.service)}</td>
+                        <td>₹${o.amount}</td>
+                        <td>${statusBadge(o.status)}</td>
+                        <td>
+                            ${o.isCredit ? `<span class="credit-badge yes"><i class="fas fa-hand-holding-usd"></i> उधार</span>` : `<span class="credit-badge no"><i class="fas fa-check-circle"></i> जमा</span>`}
+                            ${o.isCredit ? `<button class="btn btn-success btn-sm" onclick="payOrder(${o.id})" style="margin-left:4px;"><i class="fas fa-check"></i> जमा</button>` : ''}
+                        </td>
+                        <td>${o.bhattiDate ? formatDate(new Date(o.bhattiDate)) : '-'}</td>
+                        <td style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;">
+                            <div class="select-wrapper" style="min-width:100px;"><select onchange="updateOrderStatus(${o.id}, this.value)" style="padding:4px 30px 4px 10px; border-radius:30px; border:1px solid var(--border); font-size:11px; background:var(--card-bg); min-height:30px; cursor:pointer; font-family:var(--font);">
+                                <option value="pending" ${o.status==='pending'?'selected':''}>प्रलंबित</option>
+                                <option value="progress" ${o.status==='progress'?'selected':''}>प्रगती</option>
+                                <option value="ready" ${o.status==='ready'?'selected':''}>तयार</option>
+                                <option value="delivered" ${o.status==='delivered'?'selected':''}>वितरित</option>
+                                <option value="cancelled" ${o.status==='cancelled'?'selected':''}>रद्द</option>
+                            </select></div>
+                            <button onclick="deleteOrder(${o.id})" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:15px; padding:4px 8px; border-radius:6px; transition:var(--transition);" title="हटवा"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+        }
+
+        function renderRecentOrders() {
+            const tbody = document.getElementById('recentOrdersBody');
+            if (!tbody) return;
+            const recent = [...orders].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+            if (!recent.length) {
+                tbody.innerHTML =
+                    `<tr><td colspan="6" class="text-center" style="padding:28px; color:var(--text-muted);">अद्याप कोणतीही ऑर्डर नाही</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = recent.map(o => `
+                    <tr>
+                        <td><strong>#${o.id}</strong></td>
+                        <td>${escHtml(o.customer)}</td>
+                        <td>${escHtml(o.service)}</td>
+                        <td>₹${o.amount}</td>
+                        <td>${statusBadge(o.status)}</td>
+                        <td>${formatDate(o.date)}</td>
+                    </tr>
+                `).join('');
+        }
+
+        function renderCustomers() {
+            const grid = document.getElementById('customerGrid');
+            if (!grid) return;
+            document.getElementById('customerCount').textContent = `${customers.length} ग्राहक`;
+            if (!customers.length) {
+                grid.innerHTML =
+                    `<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-user-plus"></i><p>अद्याप ग्राहक नाहीत</p></div>`;
+                return;
+            }
+            grid.innerHTML = customers.map(c => {
+                const phoneDisplay = c.phone ? c.phone : '-';
+                const phoneLink = c.phone ? `tel:${c.phone}` : '#';
+                return `
+                        <div class="customer-card">
+                            <div class="avatar">${escHtml(c.name.charAt(0).toUpperCase())}</div>
+                            <div class="info">
+                                <h5>${escHtml(c.name)}</h5>
+                                <a href="${phoneLink}" class="phone-link" onclick="event.stopPropagation();">
+                                    <i class="fas fa-phone"></i> ${escHtml(phoneDisplay)}
+                                </a>
+                            </div>
+                            <button class="delete-customer" onclick="deleteCustomer(${c.id})" title="हटवा" aria-label="Delete customer"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    `;
+            }).join('');
+        }
+
+        function renderServices() {
+            const container = document.getElementById('serviceList');
+            if (!container) return;
+            if (!services.length) {
+                container.innerHTML = `<div class="empty-state"><i class="fas fa-tags"></i><p>कोणतीही सेवा नाही</p></div>`;
+                return;
+            }
+            container.innerHTML = services.map(s => `
+                    <div class="service-item">
+                        <div class="service-info"><h5>${escHtml(s.name)}</h5><p>ID: ${s.id}</p></div>
+                        <div class="actions">
+                            <span class="price">₹${s.price}</span>
+                            <button class="edit-price" onclick="editServicePrice(${s.id})" title="दर बदला"><i class="fas fa-pen"></i></button>
+                            <button class="delete-service" onclick="deleteService(${s.id})" title="हटवा"><i class="fas fa-times-circle"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        function renderStock() {
+            const tbody = document.getElementById('stockTableBody');
+            if (!tbody) return;
+            if (!stockItems.length) {
+                tbody.innerHTML =
+                    `<tr><td colspan="4" class="text-center" style="padding:28px; color:var(--text-muted);">स्टॉकमध्ये काहीही नाही</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = stockItems.map(s => {
+                const statusText = s.qty > 5 ? '✅ पुरेसा' : s.qty > 0 ? '⚠️ कमी' : '❌ संपला';
+                const statusColor = s.qty > 5 ? 'var(--success)' : s.qty > 0 ? 'var(--warning)' : 'var(--danger)';
+                return `
+                        <tr>
+                            <td><strong>${escHtml(s.name)}</strong></td>
+                            <td>${s.qty}</td>
+                            <td>${escHtml(s.unit)}</td>
+                            <td style="color:${statusColor}; font-weight:600;">${statusText}</td>
+                        </tr>
+                    `;
+            }).join('');
+        }
+
+        function renderServiceOptions() {
+            const sel = document.getElementById('ordService');
+            if (!sel) return;
+            sel.innerHTML = `<option value="">-- निवडा --</option>` +
+                services.map(s => `<option value="${escHtml(s.name)}">${escHtml(s.name)} (₹${s.price})</option>`).join('');
+        }
+
+        function updateBadge() {
+            const pending = orders.filter(o => o.status === 'pending' || o.status === 'progress').length;
+            const badge = document.getElementById('orderCountBadge');
+            if (badge) badge.textContent = pending;
+        }
+
+        // ===== BHATTI RENDER =====
+        function renderBhatti() {
+            const container = document.getElementById('bhattiContainer');
+            if (!container) return;
+            try {
+                const safeRecords = (bhattiRecords && Array.isArray(bhattiRecords)) ? bhattiRecords : [];
+                const sorted = [...safeRecords].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                if (!sorted.length) {
+                    container.innerHTML =
+                        `<div class="empty-state"><i class="fas fa-fire"></i><p>अद्याप कोणतीही भट्टी तारीख नाही</p><p style="font-size:12px; margin-top:4px;">तारीख निवडा आणि "तारीख जोडा" बटण दाबा.</p></div>`;
+                    return;
+                }
+
+                let html = '';
+                for (let record of sorted) {
+                    let totalWhite = 0;
+                    let totalColor = 0;
+                    if (!record.entries || !Array.isArray(record.entries)) {
+                        record.entries = [];
+                    }
+
+                    html += `<div class="card bhatti-date-card">
+                                <div class="card-header">
+                                    <h4><i class="fas fa-calendar-alt" style="color:var(--primary);"></i> 📅 ${formatDate(new Date(record.date))}</h4>
+                                    <span style="font-size:12px; color:var(--text-muted);">${record.entries.length} ग्राहक</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table>
+                                            <thead>
+                                                <tr><th>ग्राहक</th><th>पांढरे</th><th>रंगीत</th><th>एकूण</th><th>कृती</th></tr>
+                                            </thead>
+                                            <tbody>`;
+
+                    for (let entry of record.entries) {
+                        const white = entry.white || 0;
+                        const color = entry.color || 0;
+                        totalWhite += white;
+                        totalColor += color;
+                        const subTotal = white + color;
+                        const safeName = entry.customerName || 'Unknown';
+                        html += `<tr>
+                                    <td><strong>${escHtml(safeName)}</strong></td>
+                                    <td>${white}</td>
+                                    <td>${color}</td>
+                                    <td>${subTotal}</td>
+                                    <td>
+                                        <button onclick="deleteBhattiEntry(${record.id}, '${safeName}')" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:14px; padding:4px 8px; border-radius:6px; transition:var(--transition);" title="हटवा"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>`;
+                    }
+
+                    const grandTotal = totalWhite + totalColor;
+                    html += `<tr class="bhatti-total-row">
+                                <td>🚀 दिवसाची एकूण</td>
+                                <td><strong>${totalWhite}</strong></td>
+                                <td><strong>${totalColor}</strong></td>
+                                <td><strong>${grandTotal}</strong></td>
+                                <td></td>
+                            </tr>`;
+                    html += `</tbody></table></div></div></div>`;
+                }
+                container.innerHTML = html;
+            } catch (e) {
+                console.error("Bhatti render error:", e);
+                container.innerHTML =
+                    `<div class="empty-state"><i class="fas fa-fire"></i><p>भट्टी डेटा लोड करताना त्रुटी</p></div>`;
+            }
+        }
+
+        // ============================================================
+        //  HELPERS
+        // ============================================================
+        function statusBadge(status) {
+            const labels = { pending: 'प्रलंबित', progress: 'प्रगतीपथावर', ready: 'तयार', delivered: 'वितरित',
+                cancelled: 'रद्द' };
+            return `<span class="status ${status}"><span class="dot"></span> ${labels[status] || status}</span>`;
+        }
+
+        function formatDate(d) {
+            if (!d) return '-';
+            const dt = d instanceof Date ? d : new Date(d);
+            if (isNaN(dt.getTime())) return '-';
+            return dt.toLocaleDateString('mr-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function escHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                if (m === '"') return '&quot;';
+                return m;
+            });
+        }
+
+        // ============================================================
+        //  NAVIGATION & MODALS
+        // ============================================================
+        function switchSection(section) {
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById(`section-${section}`);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+            const navLink = document.querySelector(`.sidebar-nav a[data-section="${section}"]`);
+            if (navLink) navLink.classList.add('active');
+
+            const titles = {
+                dashboard: '📊 डॅशबोर्ड',
+                orders: '📋 ऑर्डर',
+                customers: '👥 ग्राहक',
+                bhatti: '🔥 भट्टी',
+                credit: '💰 उधार',
+                services: '🏷️ सेवा आणि दर',
+                inventory: '📦 स्टॉक'
+            };
+            document.getElementById('pageTitle').textContent = titles[section] || 'डॅशबोर्ड';
+            closeSidebar();
+
+            const searchInput = document.getElementById('globalSearch');
+            if (searchInput) { searchInput.value = '';
+                handleSearch(''); }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+            document.body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : '';
+        }
+
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ===== MODAL =====
+        function openModal() {
+            document.getElementById('orderModal').classList.add('open');
+            document.getElementById('ordCustomer').value = '';
+            document.getElementById('ordPhone').value = '';
+            document.getElementById('ordWhite').value = 0;
+            document.getElementById('ordColor').value = 0;
+            document.getElementById('ordAmount').value = '';
+            document.getElementById('ordNote').value = '';
+            document.getElementById('ordStatus').value = 'pending';
+            document.getElementById('ordIsCredit').checked = false;
+            renderServiceOptions();
+            populateBhattiDateOptions();
+            document.querySelectorAll('.error-msg').forEach(el => el.classList.remove('show'));
+            document.querySelectorAll('.form-group input, .form-group select').forEach(el => el.classList.remove('error'));
+            setTimeout(() => { document.getElementById('ordCustomer').focus(); }, 150);
+        }
+
+        function closeModal() {
+            document.getElementById('orderModal').classList.remove('open');
+        }
+
+        // ===== SUBMIT ORDER =====
+        function submitOrder(e) {
+            e.preventDefault();
+
+            document.querySelectorAll('.error-msg').forEach(el => el.classList.remove('show'));
+            document.querySelectorAll('.form-group input, .form-group select').forEach(el => el.classList.remove('error'));
+
+            let isValid = true;
+
+            const customer = document.getElementById('ordCustomer').value.trim();
+            const phone = document.getElementById('ordPhone').value.trim();
+            const whiteQty = parseInt(document.getElementById('ordWhite').value) || 0;
+            const colorQty = parseInt(document.getElementById('ordColor').value) || 0;
+            const service = document.getElementById('ordService').value;
+            const amount = document.getElementById('ordAmount').value.trim();
+            const status = document.getElementById('ordStatus').value;
+            const note = document.getElementById('ordNote').value.trim();
+            const bhattiDate = document.getElementById('ordBhattiDate').value;
+            const isCredit = document.getElementById('ordIsCredit').checked;
+
+            if (!customer) {
+                document.getElementById('ordCustomerError').classList.add('show');
+                document.getElementById('ordCustomer').classList.add('error');
+                isValid = false;
+            }
+            if (phone && !/^[0-9]{10}$/.test(phone)) {
+                document.getElementById('ordPhoneError').classList.add('show');
+                document.getElementById('ordPhone').classList.add('error');
+                isValid = false;
+            }
+            if (!service) {
+                document.getElementById('ordServiceError').classList.add('show');
+                document.getElementById('ordService').classList.add('error');
+                isValid = false;
+            }
+            const amountNum = parseFloat(amount);
+            if (!amount || isNaN(amountNum) || amountNum < 1) {
+                document.getElementById('ordAmountError').classList.add('show');
+                document.getElementById('ordAmount').classList.add('error');
+                isValid = false;
+            }
+            if (!bhattiDate) {
+                document.getElementById('ordBhattiDateError').classList.add('show');
+                document.getElementById('ordBhattiDate').classList.add('error');
+                isValid = false;
+            } else {
+                const exists = bhattiRecords.some(r => r.date === bhattiDate);
+                if (!exists) {
+                    document.getElementById('ordBhattiDateError').textContent = 'कृपया वैध भट्टी तारीख निवडा.';
+                    document.getElementById('ordBhattiDateError').classList.add('show');
+                    document.getElementById('ordBhattiDate').classList.add('error');
+                    isValid = false;
+                }
+            }
+
+            if (!isValid) {
+                showToast('⚠️ कृपया सर्व त्रुटी सुधारा.', 'error');
+                return;
+            }
+
+            if (!customers.some(c => c.name.toLowerCase() === customer.toLowerCase())) {
+                customers.push({ id: customers.length + 1, name: customer, phone: phone || '' });
+            }
+
+            addOrder(customer, service, amountNum, status, note, whiteQty, colorQty, bhattiDate, isCredit);
+
+            closeModal();
+            document.getElementById('orderForm').reset();
+            document.getElementById('ordWhite').value = 0;
+            document.getElementById('ordColor').value = 0;
+            document.getElementById('ordIsCredit').checked = false;
+            populateBhattiDateOptions();
+        }
+
+        // ===== SEARCH =====
+        function handleSearch(val) {
+            const q = val.toLowerCase().trim();
+            const rows = document.querySelectorAll('#ordersTableBody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(q) ? '' : 'none';
+            });
+            const recentRows = document.querySelectorAll('#recentOrdersBody tr');
+            recentRows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(q) ? '' : 'none';
+            });
+        }
+
+        // ===== FILTER STATS =====
+        function filterByStat(type) {
+            if (type === 'customers') {
+                switchSection('customers');
+                return;
+            }
+            if (type === 'all') {
+                switchSection('orders');
+                document.getElementById('filterStatus').value = 'all';
+                renderOrders();
+                return;
+            }
+            switchSection('orders');
+            document.getElementById('filterStatus').value = type;
+            renderOrders();
+        }
+
+        // ===== TOAST =====
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const span = document.getElementById('toastMsg');
+            span.textContent = msg;
+            toast.className = 'toast ' + type;
+            toast.classList.add('show');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ===== LOGOUT =====
+        function logout() {
+            if (confirm('बाहेर पडायचे? सर्व डेटा स्थानिकरित्या सेव्ह होईल.')) {
+                showToast('बाहेर पडलात!', 'error');
+                closeSidebar();
+            }
+        }
+
+        // ============================================================
+        //  SAVE / LOAD
+        // ============================================================
+        function saveData() {
+            try {
+                const data = { orders, customers, services, stockItems, bhattiRecords, bhattiIdCounter, orderIdCounter,
+                    serviceIdCounter, stockIdCounter };
+                localStorage.setItem('laundryData', JSON.stringify(data));
+            } catch (e) { /* ignore */ }
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem('laundryData');
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                orders = data.orders || [];
+                customers = data.customers || [];
+                services = data.services || [];
+                stockItems = data.stockItems || [];
+                bhattiRecords = data.bhattiRecords || [];
+                bhattiIdCounter = data.bhattiIdCounter || 1;
+                orderIdCounter = data.orderIdCounter || 100;
+                serviceIdCounter = data.serviceIdCounter || 6;
+                stockIdCounter = data.stockIdCounter || 5;
+
+                if (bhattiRecords && Array.isArray(bhattiRecords) && bhattiRecords.length > 0) {
+                    bhattiRecords = bhattiRecords.map(r => {
+                        if (!r.entries || !Array.isArray(r.entries)) {
+                            return { id: r.id || bhattiIdCounter++, date: r.date || new Date().toISOString().split(
+                                    'T')[0], entries: [] };
+                        }
+                        return r;
+                    });
+                }
+                // Ensure all orders have isCredit field (for older data)
+                orders.forEach(o => {
+                    if (o.isCredit === undefined) o.isCredit = false;
+                    if (o.paidDate === undefined) o.paidDate = null;
+                });
+                return true;
+            } catch (e) { return false; }
+        }
+
+        // ============================================================
+        //  BOOT
+        // ============================================================
+        (function boot() {
+            const loaded = loadData();
+            if (!loaded || !orders.length) {
+                initSampleData();
+            } else {
+                renderAll();
+            }
+            renderServiceOptions();
+            populateBhattiDateOptions();
+            saveData();
+
+            document.getElementById('orderModal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal();
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') { closeModal();
+                    closeSidebar(); }
+            });
+
+            let resizeTimer;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    if (window.innerWidth >= 769) { closeSidebar(); }
+                }, 200);
+            });
+
+            console.log('🚀 जय भवानी लाँड्री - उधार व्यवस्थापन सह सर्व फंक्शन्स यशस्वी!');
+        })();
+    </script>
+
+</body>
+</html>
